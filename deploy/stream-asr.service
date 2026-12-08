@@ -1,0 +1,28 @@
+[Unit]
+Description=stream-asr: streaming Parakeet speech-to-text (Vulkan)
+After=network-online.target
+StartLimitIntervalSec=120
+StartLimitBurst=5
+
+[Service]
+WorkingDirectory=%h/stream-asr
+ExecStart=/usr/bin/env node %h/stream-asr/server/index.mjs
+# Defaults; override any of them (PATH for a non-system Node, STREAM_ASR_HOST for a
+# Tailscale/LAN address) in ~/.config/stream-asr/env, which is read after these lines.
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+Environment=STREAM_ASR_HOST=127.0.0.1
+Environment=STREAM_ASR_PORT=8096
+Environment=STREAM_ASR_MODEL=%h/models/parakeet-unified-en-0.6b/parakeet-unified-en-0.6b-Q8_0.gguf
+Environment=STREAM_ASR_BACKEND=vulkan
+Environment=STREAM_ASR_THREADS=4
+Environment=STREAM_ASR_LEFT_MS=4000
+Environment=STREAM_ASR_CHUNK_MS=160
+Environment=STREAM_ASR_RIGHT_MS=80
+Environment=STREAM_ASR_FINAL_MODE=hybrid
+Environment=STREAM_ASR_HYBRID_MAX_MS=5000
+EnvironmentFile=-%h/.config/stream-asr/env
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target
